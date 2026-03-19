@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Library</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: system-ui, sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+        min-height: 100vh;
+        padding: 2rem;
+      }
+
+      h1 {
+        font-size: 1.8rem;
+        margin-bottom: 0.25rem;
+      }
+      .subtitle {
+        color: #94a3b8;
+        margin-bottom: 2rem;
+        font-size: 0.9rem;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+      }
+      .tab {
+        padding: 0.5rem 1.2rem;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        background: #1e293b;
+        color: #94a3b8;
+        font-size: 0.9rem;
+        transition: all 0.15s;
+      }
+      .tab.active,
+      .tab:hover {
+        background: #6366f1;
+        color: white;
+      }
+
+      .panel {
+        display: none;
+      }
+      .panel.active {
+        display: block;
+      }
+
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1rem;
+      }
+
+      .card {
+        background: #1e293b;
+        border-radius: 12px;
+        padding: 1.2rem;
+        border: 1px solid #334155;
+        transition: border-color 0.2s;
+      }
+      .card:hover {
+        border-color: #6366f1;
+      }
+      .card h3 {
+        font-size: 1rem;
+        margin-bottom: 0.2rem;
+      }
+      .card .author {
+        color: #94a3b8;
+        font-size: 0.85rem;
+        margin-bottom: 0.6rem;
+      }
+      .card .meta {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.8rem;
+      }
+
+      .badge {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        background: #334155;
+        color: #cbd5e1;
+      }
+      .badge.available {
+        background: #064e3b;
+        color: #6ee7b7;
+      }
+      .badge.unavailable {
+        background: #450a0a;
+        color: #fca5a5;
+      }
+
+      .stars {
+        color: #fbbf24;
+        font-size: 0.85rem;
+      }
+      .no-rating {
+        color: #475569;
+        font-size: 0.8rem;
+      }
+
+      .card-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-top: 0.8rem;
+      }
+      button {
+        padding: 0.4rem 0.9rem;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: opacity 0.15s;
+      }
+      button:hover {
+        opacity: 0.85;
+      }
+      .btn-primary {
+        background: #6366f1;
+        color: white;
+      }
+      .btn-success {
+        background: #059669;
+        color: white;
+      }
+      .btn-warning {
+        background: #d97706;
+        color: white;
+      }
+      .btn-secondary {
+        background: #334155;
+        color: #cbd5e1;
+      }
+
+      /* Form */
+      .form-card {
+        background: #1e293b;
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid #334155;
+        max-width: 480px;
+      }
+      .form-card h2 {
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+      }
+      label {
+        display: block;
+        font-size: 0.8rem;
+        color: #94a3b8;
+        margin-bottom: 0.3rem;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border-radius: 6px;
+        background: #0f172a;
+        border: 1px solid #334155;
+        color: #e2e8f0;
+        font-size: 0.9rem;
+        margin-bottom: 0.9rem;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 70px;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #6366f1;
+      }
+
+      /* Stats */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .stat-card {
+        background: #1e293b;
+        border-radius: 12px;
+        padding: 1.2rem;
+        border: 1px solid #334155;
+        text-align: center;
+      }
+      .stat-card .value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #6366f1;
+      }
+      .stat-card .label {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        margin-top: 0.2rem;
+      }
+
+      /* Reviews modal overlay */
+      .overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+      }
+      .overlay.open {
+        display: flex;
+      }
+      .modal {
+        background: #1e293b;
+        border-radius: 16px;
+        padding: 1.5rem;
+        width: 90%;
+        max-width: 480px;
+        max-height: 80vh;
+        overflow-y: auto;
+        border: 1px solid #334155;
+      }
+      .modal h2 {
+        margin-bottom: 1rem;
+      }
+      .review-item {
+        border-top: 1px solid #334155;
+        padding: 0.8rem 0;
+      }
+      .review-item .reviewer {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .review-item .comment {
+        color: #94a3b8;
+        font-size: 0.85rem;
+        margin-top: 0.2rem;
+      }
+      .close-btn {
+        float: right;
+        background: none;
+        border: none;
+        color: #94a3b8;
+        font-size: 1.3rem;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      #message {
+        position: fixed;
+        bottom: 1.5rem;
+        right: 1.5rem;
+        background: #6366f1;
+        color: white;
+        padding: 0.8rem 1.2rem;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        display: none;
+        z-index: 200;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Library</h1>
+    <p class="subtitle">
+      Connected to ASP.NET Core Web API on <code>localhost:5000</code>
+    </p>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('books')">All Books</button>
+      <button class="tab" onclick="showTab('add')">Add Book</button>
+      <button class="tab" onclick="showTab('stats')">Stats</button>
+    </div>
+
+    <!-- ── BOOKS PANEL ── -->
+    <div id="panel-books" class="panel active">
+      <div
+        style="
+          margin-bottom: 1rem;
+          display: flex;
+          gap: 0.5rem;
+          flex-wrap: wrap;
+          align-items: center;
+        "
+      >
+        <span style="color: #94a3b8; font-size: 0.85rem">Filter:</span>
+        <button
+          class="btn-secondary"
+          style="font-size: 0.75rem"
+          onclick="loadBooks()"
+        >
+          All
+        </button>
+        <button
+          class="btn-secondary"
+          style="font-size: 0.75rem"
+          onclick="loadBooks('Fiction')"
+        >
+          Fiction
+        </button>
+        <button
+          class="btn-secondary"
+          style="font-size: 0.75rem"
+          onclick="loadBooks('Science')"
+        >
+          Science
+        </button>
+        <button
+          class="btn-secondary"
+          style="font-size: 0.75rem"
+          onclick="loadBooks('History')"
+        >
+          History
+        </button>
+        <button
+          class="btn-secondary"
+          style="font-size: 0.75rem"
+          onclick="loadBooks('Fantasy')"
+        >
+          Fantasy
+        </button>
+        <button
+          class="btn-secondary"
+          style="font-size: 0.75rem"
+          onclick="loadBooks('NonFiction')"
+        >
+          Non-Fiction
+        </button>
+      </div>
+      <div id="book-grid" class="card-grid">Loading...</div>
+    </div>
+
+    <!-- ── ADD BOOK PANEL ── -->
+    <div id="panel-add" class="panel">
+      <div class="form-card">
+        <h2>➕ Add a new book</h2>
+        <label>Title</label>
+        <input id="new-title" type="text" placeholder="e.g. 1984" />
+        <label>Author</label>
+        <input id="new-author" type="text" placeholder="e.g. George Orwell" />
+        <label>Year</label>
+        <input id="new-year" type="number" placeholder="e.g. 1949" />
+        <label>Genre</label>
+        <select id="new-genre">
+          <option>Fiction</option>
+          <option>NonFiction</option>
+          <option>Science</option>
+          <option>History</option>
+          <option>Fantasy</option>
+        </select>
+        <button class="btn-primary" onclick="addBook()">Add Book</button>
+      </div>
+    </div>
+
+    <!-- ── STATS PANEL ── -->
+    <div id="panel-stats" class="panel">
+      <div id="stats-content">Loading...</div>
+    </div>
+
+    <!-- ── REVIEWS MODAL ── -->
+    <div class="overlay" id="reviews-overlay" onclick="closeReviews(event)">
+      <div class="modal">
+        <button class="close-btn" onclick="closeReviews()">✕</button>
+        <h2 id="modal-title">Reviews</h2>
+        <div id="modal-reviews"></div>
+        <hr style="border-color: #334155; margin: 1rem 0" />
+        <h3 style="font-size: 0.9rem; margin-bottom: 0.8rem; color: #94a3b8">
+          Leave a review
+        </h3>
+        <input id="rev-name" type="text" placeholder="Your name" />
+        <select id="rev-rating">
+          <option value="5">★★★★★ — 5</option>
+          <option value="4">★★★★☆ — 4</option>
+          <option value="3">★★★☆☆ — 3</option>
+          <option value="2">★★☆☆☆ — 2</option>
+          <option value="1">★☆☆☆☆ — 1</option>
+        </select>
+        <textarea
+          id="rev-comment"
+          placeholder="Your comment (optional)"
+        ></textarea>
+        <button class="btn-primary" onclick="submitReview()">
+          Submit Review
+        </button>
+      </div>
+    </div>
+
+    <div id="message"></div>
+
+    <script>
+      const API = "http://localhost:5000/api/books";
+      let currentBookId = null;
+
+      // ── Tabs ───────────────────────────────────────────────────
+      function showTab(name) {
+        document
+          .querySelectorAll(".panel")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".tab")
+          .forEach((t) => t.classList.remove("active"));
+        document.getElementById("panel-" + name).classList.add("active");
+        event.target.classList.add("active");
+        if (name === "stats") loadStats();
+      }
+
+      // ── Toast message ──────────────────────────────────────────
+      function toast(msg, color = "#6366f1") {
+        const el = document.getElementById("message");
+        el.textContent = msg;
+        el.style.background = color;
+        el.style.display = "block";
+        setTimeout(() => (el.style.display = "none"), 2500);
+      }
+
+      // ── Load & render books ────────────────────────────────────
+      // JS CONCEPT: async/await + fetch — calling our .NET API
+      async function loadBooks(genre = null) {
+        const url = genre ? `${API}?genre=${genre}` : API;
+        const res = await fetch(url);
+        const books = await res.json(); // .NET returns JSON, JS parses it
+        renderBooks(books);
+      }
+
+      function renderBooks(books) {
+        const grid = document.getElementById("book-grid");
+        if (!books.length) {
+          grid.innerHTML = '<p style="color:#475569">No books found.</p>';
+          return;
+        }
+
+        grid.innerHTML = books
+          .map(
+            (b) => `
+      <div class="card">
+        <h3>${b.title}</h3>
+        <div class="author">${b.author}</div>
+        <div class="meta">
+          <span class="badge">${b.genre}</span>
+          <span class="badge">${b.year}</span>
+          <span class="badge ${b.isAvailable ? "available" : "unavailable"}">
+            ${b.isAvailable ? "✅ Available" : "❌ Checked Out"}
+          </span>
+        </div>
+        ${
+          b.averageRating
+            ? `<div class="stars">${"★".repeat(Math.round(b.averageRating))}${"☆".repeat(5 - Math.round(b.averageRating))} <small style="color:#94a3b8">${b.averageRating.toFixed(1)} (${b.reviews.length})</small></div>`
+            : `<div class="no-rating">No ratings yet</div>`
+        }
+        <div class="card-actions">
+          ${
+            b.isAvailable
+              ? `<button class="btn-primary"  onclick="checkOut(${b.id})">Check Out</button>`
+              : `<button class="btn-success"  onclick="returnBook(${b.id})">Return</button>`
+          }
+          <button class="btn-secondary" onclick="openReviews(${b.id}, '${b.title.replace(/'/g, "\\'")}')">Reviews</button>
+        </div>
+      </div>
+    `,
+          )
+          .join("");
+      }
+
+      // ── Check out / Return ─────────────────────────────────────
+      async function checkOut(id) {
+        // JS CONCEPT: fetch with method PUT — maps to [HttpPut] in our controller
+        const res = await fetch(`${API}/${id}/checkout`, { method: "PUT" });
+        if (res.ok) {
+          toast("Checked out! 📖");
+          loadBooks();
+        } else {
+          toast("Could not check out.", "#dc2626");
+        }
+      }
+
+      async function returnBook(id) {
+        const res = await fetch(`${API}/${id}/return`, { method: "PUT" });
+        if (res.ok) {
+          toast("Returned! ✔");
+          loadBooks();
+        } else {
+          toast("Could not return.", "#dc2626");
+        }
+      }
+
+      // ── Add book ───────────────────────────────────────────────
+      async function addBook() {
+        const body = {
+          title: document.getElementById("new-title").value,
+          author: document.getElementById("new-author").value,
+          year: parseInt(document.getElementById("new-year").value),
+          genre: document.getElementById("new-genre").value,
+        };
+        // JS CONCEPT: POST with JSON body — maps to [HttpPost] + [FromBody] in the controller
+        const res = await fetch(API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (res.ok) {
+          toast("Book added! ✔");
+          ["new-title", "new-author", "new-year"].forEach(
+            (id) => (document.getElementById(id).value = ""),
+          );
+        } else {
+          toast("Failed to add book.", "#dc2626");
+        }
+      }
+
+      // ── Stats ──────────────────────────────────────────────────
+      async function loadStats() {
+        const res = await fetch(`${API}/stats`);
+        const data = await res.json();
+
+        const byGenre = Object.entries(data.byGenre)
+          .map(
+            ([g, n]) =>
+              `<span class="badge" style="font-size:0.8rem;padding:0.3rem 0.7rem">${g}: ${n}</span>`,
+          )
+          .join(" ");
+
+        const topRated = data.topRated
+          .map(
+            (b, i) => `
+      <div style="padding:0.5rem 0; border-top:1px solid #334155">
+        #${i + 1} <strong>${b.title}</strong> by ${b.author}
+        — <span class="stars">${"★".repeat(Math.round(b.rating))} ${b.rating.toFixed(1)}</span>
+      </div>`,
+          )
+          .join("");
+
+        document.getElementById("stats-content").innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card"><div class="value">${data.total}</div><div class="label">Total Books</div></div>
+        <div class="stat-card"><div class="value">${data.available}</div><div class="label">Available</div></div>
+        <div class="stat-card"><div class="value">${data.checkedOut}</div><div class="label">Checked Out</div></div>
+      </div>
+      <div class="card" style="margin-bottom:1rem">
+        <h3 style="margin-bottom:0.7rem">By Genre</h3>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">${byGenre}</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:0.5rem">⭐ Top Rated</h3>
+        ${topRated || '<p style="color:#475569;font-size:0.85rem">No reviews yet.</p>'}
+      </div>`;
+      }
+
+      // ── Reviews modal ──────────────────────────────────────────
+      async function openReviews(bookId, title) {
+        currentBookId = bookId;
+        document.getElementById("modal-title").textContent =
+          `Reviews — ${title}`;
+        const res = await fetch(`${API}/${bookId}/reviews`);
+        const reviews = await res.json();
+
+        const container = document.getElementById("modal-reviews");
+        if (!reviews.length) {
+          container.innerHTML =
+            '<p style="color:#475569;font-size:0.85rem">No reviews yet. Be the first!</p>';
+        } else {
+          container.innerHTML = reviews
+            .map(
+              (r) => `
+        <div class="review-item">
+          <div class="reviewer">
+            <span class="stars">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+            ${r.reviewerName}
+            <span style="color:#475569;font-size:0.75rem;margin-left:0.5rem">${new Date(r.postedAt).toLocaleDateString()}</span>
+          </div>
+          ${r.comment ? `<div class="comment">"${r.comment}"</div>` : ""}
+        </div>`,
+            )
+            .join("");
+        }
+        document.getElementById("reviews-overlay").classList.add("open");
+      }
+
+      function closeReviews(e) {
+        if (!e || e.target === document.getElementById("reviews-overlay"))
+          document.getElementById("reviews-overlay").classList.remove("open");
+      }
+
+      async function submitReview() {
+        const body = {
+          reviewerName: document.getElementById("rev-name").value,
+          rating: parseInt(document.getElementById("rev-rating").value),
+          comment: document.getElementById("rev-comment").value,
+        };
+        const res = await fetch(`${API}/${currentBookId}/reviews`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (res.ok) {
+          toast("Review submitted! ⭐");
+          document.getElementById("rev-name").value = "";
+          document.getElementById("rev-comment").value = "";
+          closeReviews();
+          loadBooks();
+        } else {
+          toast("Failed — check your rating (1-5).", "#dc2626");
+        }
+      }
+
+      // ── Init ───────────────────────────────────────────────────
+      loadBooks();
+    </script>
+  </body>
+</html>
